@@ -12,7 +12,7 @@ export const PROFILE = {
   linkedinUrl: 'https://www.linkedin.com/in/revanth-gowda-p-a66393288/',
   resumePdfUrl: '/assets/Revanth_Gowda_P_Resume_2026_1.pdf',
   resumeFilename: 'Revanth_Gowda_P_Resume_2026_1.pdf',
-  siteUrl: 'https://revanth-os.netlify.app',
+  siteUrl: 'https://revanth0305.github.io',
   experience: {
     role: 'Business Development Associate',
     company: 'Accrete Globus Technology Pvt. Ltd. (SixOrbit ERP)',
