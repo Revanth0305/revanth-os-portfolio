@@ -9,7 +9,9 @@ interface ContactModalProps {
   onCopied?: () => void;
 }
 
-const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined;
+const DEFAULT_WEB3FORMS_KEY = '69df8cfa-1583-4a9d-a7b8-b99377c74152';
+const WEB3FORMS_KEY =
+  (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined) || DEFAULT_WEB3FORMS_KEY;
 
 export function ContactModal({ open, onClose, onCopied }: ContactModalProps) {
   const [copied, setCopied] = useState(false);
@@ -54,10 +56,12 @@ export function ContactModal({ open, onClose, onCopied }: ContactModalProps) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
+          from_name: 'REVANTH.OS Portfolio',
           subject: `REVANTH.OS Inquiry from ${name}`,
           name,
           email: senderEmail,
           message,
+          botcheck: '',
         }),
       });
       if (res.ok) {
@@ -186,7 +190,7 @@ export function ContactModal({ open, onClose, onCopied }: ContactModalProps) {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <span className="font-mono text-[10px] text-slate-500">
-                    {WEB3FORMS_KEY ? 'Powered by Web3Forms free tier' : 'Opens pre-filled mailto: draft'}
+                    Delivers straight to Gmail via Web3Forms
                   </span>
                   <button
                     type="submit"
