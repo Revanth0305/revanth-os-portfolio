@@ -7,7 +7,7 @@ import {
   Tooltip,
   Cell,
 } from 'recharts';
-import { Radio, GitCommit, Globe, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Radio, GitBranch, Globe, RefreshCw, ShieldAlert, ExternalLink } from 'lucide-react';
 import type { TelemetryData } from '../types';
 import { formatRelativeTime } from '../hooks/useTelemetry';
 
@@ -19,6 +19,10 @@ export function TelemetryPanel({ telemetry }: TelemetryPanelProps) {
   const syncedAgo = formatRelativeTime(telemetry.generatedAt);
   const staticOkCount = telemetry.endpoints.filter((e) => e.status === 200).length;
   const staticCheckedTotal = telemetry.endpoints.filter((e) => e.status !== null).length;
+  const languageColorMap = new Map(telemetry.github.languages.map((l) => [l.name, l.color]));
+  const latestRepos = telemetry.github.repos
+    .filter((r) => !r.isPrivate)
+    .slice(0, 6);
 
   return (
     <section id="telemetry" aria-labelledby="telemetry-heading" className="space-y-4">
@@ -74,34 +78,49 @@ export function TelemetryPanel({ telemetry }: TelemetryPanelProps) {
         </div>
       </div>
 
-      {/* Charts */}
+      {/* Activity Feed & Language Breakdown */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="glass-panel rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <h3 className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-slate-100">
-              <GitCommit className="h-4 w-4 text-cyan-400" /> Recent Public Push Activity
+              <GitBranch className="h-4 w-4 text-cyan-400" /> Latest Shipped Repositories
             </h3>
-            <span className="font-mono text-[10px] text-slate-500">12-week window</span>
+            <span className="font-mono text-[10px] text-slate-500">Most recently pushed</span>
           </div>
-          <div className="mt-4 h-48 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={telemetry.github.contributionWeeks} margin={{ top: 4, right: 6, left: -24, bottom: 0 }}>
-                <XAxis dataKey="week" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  cursor={{ fill: 'rgba(34,211,238,0.06)' }}
-                  contentStyle={{
-                    backgroundColor: '#0b1018',
-                    borderColor: 'rgba(148,163,184,0.2)',
-                    borderRadius: 10,
-                    fontSize: 11,
-                    color: '#e6edf5',
-                  }}
-                />
-                <Bar dataKey="count" name="Commits" fill="#22d3ee" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <ul className="mt-3.5 divide-y divide-slate-800/60">
+            {latestRepos.map((repo) => {
+              const langLabel = repo.language || 'Docs';
+              const dotColor = repo.language ? languageColorMap.get(repo.language) || '#64748b' : '#64748b';
+              return (
+                <li key={repo.name}>
+                  <a
+                    href={`https://github.com/${telemetry.github.username}/${repo.name}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-between gap-3 py-2 text-xs transition hover:text-cyan-200"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: dotColor }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate font-mono text-[11.5px] font-medium text-slate-200 group-hover:text-cyan-300">
+                        {repo.name}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2.5 font-mono text-[10px]">
+                      <span className="hidden rounded border border-slate-800 bg-[#0b1019] px-1.5 py-0.5 text-slate-400 sm:inline">
+                        {langLabel}
+                      </span>
+                      <span className="text-slate-500">{formatRelativeTime(repo.pushedAt)}</span>
+                      <ExternalLink className="h-3 w-3 text-slate-600 transition group-hover:text-cyan-400" />
+                    </div>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         <div className="glass-panel rounded-2xl p-5">
