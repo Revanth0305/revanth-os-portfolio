@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #07090d;
+  --color-surface-1: #0c1017;
+  --color-surface-2: #111722;
+  --color-surface-3: #172030;
+  --color-cyan-signal: #22d3ee;
+  --color-emerald-signal: #10b981;
+  --color-amber-signal: #f59e0b;
+  --color-violet-signal: #818cf8;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-obsidian: #07090d;
+  --border-hairline: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(34, 211, 238, 0.35);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #07090d;
+  color: #e6edf5;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.09), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 88% 18%, rgba(129, 140, 248, 0.06), transparent 55%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(15, 20, 29, 0.86) 0%, rgba(10, 14, 20, 0.9) 100%);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(12px);
+}
+
+.glass-panel-hover {
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-panel-hover:hover {
+  border-color: rgba(34, 211, 238, 0.32);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 16px 40px -20px rgba(34, 211, 238, 0.22);
+}
+
+.grid-noise {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #07090d;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.4);
+}
+
+/* cmdk palette styles */
+[cmdk-root] {
+  width: 100%;
+}
+[cmdk-group-heading] {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #64748b;
+  padding: 8px 12px 4px;
+}
+[cmdk-item][data-selected="true"] {
+  background: rgba(34, 211, 238, 0.12);
+  color: #f8fafc;
+}
+[cmdk-item][data-selected="true"] .cmdk-icon {
+  color: #22d3ee;
+}
+
+/* Subtle scanning line for hero header */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.86); }
+}
+.animate-pulse-dot {
+  animation: pulse-dot 2.2s ease-in-out infinite;
+}
+
+@keyframes boot-progress {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+.animate-boot-progress {
+  transform-origin: left center;
+  animation: boot-progress 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes scanline-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.animate-scanline-sweep {
+  animation: scanline-sweep 2.8s ease-in-out infinite;
+}
+
+/* Interactive OCR comparison range input */
+.ocr-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+.ocr-slider:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
