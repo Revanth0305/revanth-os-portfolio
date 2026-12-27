@@ -327,22 +327,32 @@ export function Topology3DCanvas({
       group.updateMatrixWorld();
 
       coreMesh.getWorldPosition(tempVec).project(camera);
+      const coreX = (tempVec.x * 0.5 + 0.5) * w;
+      const coreY = (-tempVec.y * 0.5 + 0.5) * h;
       updateLabelPosition({
         id: 'core',
         kind: 'core',
-        x: (tempVec.x * 0.5 + 0.5) * w,
-        y: (-tempVec.y * 0.5 + 0.5) * h,
+        x: coreX,
+        y: coreY,
         visible: tempVec.z < 1,
         depth: tempVec.z,
       });
 
       projectMeshes.forEach(({ mesh, project }) => {
         mesh.getWorldPosition(tempVec).project(camera);
+        let px = (tempVec.x * 0.5 + 0.5) * w;
+        let py = (-tempVec.y * 0.5 + 0.5) * h - 24;
+        const dx = px - coreX;
+        const dy = py - coreY;
+        if (Math.abs(dx) < 88 && Math.abs(dy) < 32) {
+          py = coreY + (dy >= 0 ? 34 : -34);
+          px = Math.max(64, Math.min(w - 64, px));
+        }
         updateLabelPosition({
           id: `p-${project.id}`,
           kind: 'project',
-          x: (tempVec.x * 0.5 + 0.5) * w,
-          y: (-tempVec.y * 0.5 + 0.5) * h - 24,
+          x: px,
+          y: py,
           visible: tempVec.z < 1,
           depth: tempVec.z,
         });
@@ -350,11 +360,21 @@ export function Topology3DCanvas({
 
       skillMeshes.forEach(({ mesh, skill }) => {
         mesh.getWorldPosition(tempVec).project(camera);
+        let sx = (tempVec.x * 0.5 + 0.5) * w;
+        let sy = (-tempVec.y * 0.5 + 0.5) * h + 18;
+        const dx = sx - coreX;
+        const dy = sy - coreY;
+        // Keep-out repulsion so inner skill pills never overlap the center REVANTH.OS label
+        if (Math.abs(dx) < 80 && Math.abs(dy) < 28) {
+          const pushY = dy >= 0 ? 30 : -30;
+          sy = coreY + pushY;
+          sx = Math.max(48, Math.min(w - 48, sx));
+        }
         updateLabelPosition({
           id: `s-${skill.id}`,
           kind: 'skill',
-          x: (tempVec.x * 0.5 + 0.5) * w,
-          y: (-tempVec.y * 0.5 + 0.5) * h + 18,
+          x: sx,
+          y: sy,
           visible: tempVec.z < 1,
           depth: tempVec.z,
         });

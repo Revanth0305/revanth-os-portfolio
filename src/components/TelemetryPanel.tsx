@@ -80,7 +80,7 @@ export function TelemetryPanel({ telemetry }: TelemetryPanelProps) {
 
       {/* Activity Feed & Language Breakdown */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="glass-panel rounded-2xl p-5">
+        <div className="glass-panel min-w-0 overflow-hidden rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <h3 className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-slate-100">
               <GitBranch className="h-4 w-4 text-cyan-400" /> Latest Shipped Repositories
@@ -123,21 +123,28 @@ export function TelemetryPanel({ telemetry }: TelemetryPanelProps) {
           </ul>
         </div>
 
-        <div className="glass-panel rounded-2xl p-5">
+        <div className="glass-panel min-w-0 overflow-hidden rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <h3 className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-slate-100">
               <Globe className="h-4 w-4 text-indigo-400" /> Repository Languages
             </h3>
             <span className="font-mono text-[10px] text-slate-500">Owned public repos</span>
           </div>
-          <div className="mt-4 h-48 w-full">
+          <div className="mt-4 h-48 w-full overflow-hidden">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={telemetry.github.languages}
                 layout="vertical"
-                margin={{ top: 4, right: 16, left: 10, bottom: 0 }}
+                margin={{ top: 4, right: 20, left: 10, bottom: 0 }}
               >
-                <XAxis type="number" allowDecimals={false} tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
+                <XAxis
+                  type="number"
+                  domain={[0, 'dataMax']}
+                  allowDecimals={false}
+                  tick={{ fill: '#64748b', fontSize: 10 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis type="category" dataKey="name" width={72} tick={{ fill: '#cbd5e1', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
                   cursor={{ fill: 'rgba(129,140,248,0.08)' }}
@@ -149,7 +156,7 @@ export function TelemetryPanel({ telemetry }: TelemetryPanelProps) {
                     color: '#e6edf5',
                   }}
                 />
-                <Bar dataKey="repoCount" name="Repos" radius={[0, 4, 4, 0]}>
+                <Bar dataKey="repoCount" name="Repos" radius={[0, 4, 4, 0]} isAnimationActive={false}>
                   {telemetry.github.languages.map((entry) => (
                     <Cell key={entry.name} fill={entry.color} />
                   ))}
