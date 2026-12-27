@@ -10,8 +10,8 @@ export const PROFILE = {
   githubUrl: 'https://github.com/Revanth0305',
   githubUsername: 'Revanth0305',
   linkedinUrl: 'https://www.linkedin.com/in/revanth-gowda-p-a66393288/',
-  resumePdfUrl: '/assets/Revanth_Gowda_P_Resume_2026_1.pdf',
-  resumeFilename: 'Revanth_Gowda_P_Resume_2026_1.pdf',
+  resumePdfUrl: '/assets/Revanth_Gowda_P_Final.pdf',
+  resumeFilename: 'Revanth_Gowda_P_Final.pdf',
   siteUrl: 'https://revanth0305.github.io',
   experience: {
     role: 'Business Development Associate',
