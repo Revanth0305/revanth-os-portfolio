@@ -163,6 +163,7 @@ export function LightTopology3D({
 
     const dom = renderer.domElement;
     dom.style.cursor = 'grab';
+    dom.style.touchAction = 'none';
     const onDown = (e: PointerEvent) => {
       isDragging = true;
       lastX = e.clientX;
@@ -197,10 +198,14 @@ export function LightTopology3D({
       const w = container.clientWidth || 880;
       const h = container.clientHeight || 480;
       camera.aspect = w / h;
+      camera.position.z = w < 560 ? 11.4 : 9.6;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
+    onResize();
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    resizeObserver?.observe(container);
 
     let rafId = 0;
     const tempVec = new THREE.Vector3();
@@ -291,6 +296,7 @@ export function LightTopology3D({
       container.removeEventListener('pointerenter', onEnter);
       container.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('resize', onResize);
+      resizeObserver?.disconnect();
       projGeo.dispose();
       flagshipGeo.dispose();
       skillGeo.dispose();

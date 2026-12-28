@@ -47,11 +47,11 @@ export function LightTopology({ onSelectProject }: LightTopologyProps) {
               System Topology
             </h2>
             <p className="mt-1.5 text-[14.5px] text-[#666970]">
-              {show3D ? 'Drag to orbit · ' : ''}Hover a layer to highlight connected systems · Click any project for its case study.
+              {show3D ? 'Drag to orbit · ' : ''}Hover or tap a layer to highlight connected systems · Click any project for its case study.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {activeSkill && (
               <button
                 type="button"
@@ -62,7 +62,7 @@ export function LightTopology({ onSelectProject }: LightTopologyProps) {
                 {activeSkill.shortLabel} ({matchingCount})
               </button>
             )}
-            <div className="hidden items-center rounded-full border border-[#1c1d20]/16 bg-white p-1 sm:flex">
+            <div className="flex items-center rounded-full border border-[#1c1d20]/16 bg-white p-1">
               <button
                 type="button"
                 onClick={() => setRenderMode('3d')}

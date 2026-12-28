@@ -16,6 +16,11 @@ const HEIGHT = 480;
 const CX = WIDTH / 2;
 const CY = HEIGHT / 2;
 
+const M_WIDTH = 440;
+const M_HEIGHT = 480;
+const MCX = M_WIDTH / 2;
+const MCY = M_HEIGHT / 2;
+
 export function LightTopology2D({
   activeSkillId,
   hoveredProjectId,
@@ -57,6 +62,53 @@ export function LightTopology2D({
         if (sc) {
           edges.push({
             key: `${pc.project.id}-${sid}`,
+            from: { x: pc.x, y: pc.y },
+            to: { x: sc.x, y: sc.y },
+            projectId: pc.project.id,
+            skillId: sid,
+          });
+        }
+      }
+    }
+
+    return { projectCoords, skillCoords, edges };
+  }, []);
+
+  // Portrait-friendly interactive SVG layout for mobile phones (keeps real hub, edges, and nodes!)
+  const mobileLayout = useMemo(() => {
+    const projectCoords = PROJECTS.map((p, idx) => {
+      const angle = (idx / PROJECTS.length) * Math.PI * 2 - Math.PI / 2;
+      return {
+        project: p,
+        x: MCX + Math.cos(angle) * 162,
+        y: MCY + Math.sin(angle) * 194,
+      };
+    });
+
+    const skillCoords = SKILLS.map((s, idx) => {
+      const angle = (idx / SKILLS.length) * Math.PI * 2 - Math.PI / 2 + 0.18;
+      return {
+        skill: s,
+        x: MCX + Math.cos(angle) * 70,
+        y: MCY + Math.sin(angle) * 102,
+      };
+    });
+
+    const skillById = Object.fromEntries(skillCoords.map((sc) => [sc.skill.id, sc]));
+    const edges: {
+      key: string;
+      from: { x: number; y: number };
+      to: { x: number; y: number };
+      projectId: string;
+      skillId: string;
+    }[] = [];
+
+    for (const pc of projectCoords) {
+      for (const sid of pc.project.skillIds) {
+        const sc = skillById[sid];
+        if (sc) {
+          edges.push({
+            key: `m-${pc.project.id}-${sid}`,
             from: { x: pc.x, y: pc.y },
             to: { x: sc.x, y: sc.y },
             projectId: pc.project.id,
@@ -217,29 +269,137 @@ export function LightTopology2D({
         </svg>
       </div>
 
-      {/* Mobile Touch Grid (390px clean) */}
-      <div className="grid grid-cols-2 gap-2.5 p-4 sm:hidden">
-        {PROJECTS.map((project) => {
-          const active = isProjectHighlighted(project);
-          return (
-            <button
-              key={project.id}
-              type="button"
-              onClick={() => onSelectProject(project)}
-              className={`flex flex-col rounded-[10px] border p-3.5 text-left transition ${
-                active
-                  ? 'border-[#1c1d20]/16 bg-white hover:border-[#455ce9]'
-                  : 'border-[#eaeaea] bg-[#fafafa] opacity-35'
-              }`}
-            >
-              <span className="font-mono text-[10px] text-[#757880]">{project.headlineMetric.value}</span>
-              <span className="mt-1 font-display text-[14px] font-semibold leading-tight text-[#1c1d20]">
-                {project.shortName}
-              </span>
-              <span className="mt-0.5 text-[11px] text-[#666970]">{project.category}</span>
-            </button>
-          );
-        })}
+      {/* Real Interactive 2D SVG Topology Graph on Mobile (no plain dashboard cards!) */}
+      <div className="sm:hidden">
+        <svg
+          viewBox={`0 0 ${M_WIDTH} ${M_HEIGHT}`}
+          className="h-[440px] w-full select-none"
+          role="img"
+          aria-label="Interactive mobile system topology connecting 8 deployed projects and 9 shared engineering layers"
+        >
+          <ellipse cx={MCX} cy={MCY} rx="162" ry="194" fill="none" stroke="rgba(28,29,32,0.12)" strokeDasharray="3 6" />
+          <ellipse cx={MCX} cy={MCY} rx="70" ry="102" fill="none" stroke="rgba(69,92,233,0.2)" strokeDasharray="2 4" />
+
+          {/* Edges */}
+          {mobileLayout.edges.map((e) => {
+            const active = isEdgeHighlighted(e.projectId, e.skillId);
+            const focused = Boolean(hoveredProjectId || activeSkillId) && active;
+            return (
+              <line
+                key={e.key}
+                x1={e.from.x}
+                y1={e.from.y}
+                x2={e.to.x}
+                y2={e.to.y}
+                stroke={focused ? '#455ce9' : '#1c1d20'}
+                strokeWidth={focused ? 1.8 : 0.8}
+                strokeOpacity={active ? (focused ? 0.88 : 0.16) : 0.04}
+                style={{ transition: 'all 180ms ease' }}
+              />
+            );
+          })}
+
+          {/* Core hub */}
+          <g transform={`translate(${MCX}, ${MCY})`}>
+            <circle r="19" fill="#1c1d20" />
+            <text y="3.5" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
+              RP
+            </text>
+          </g>
+
+          {/* Inner Skill Dots + Compact Labels */}
+          {mobileLayout.skillCoords.map(({ skill, x, y }) => {
+            const active = isSkillHighlighted(skill);
+            const selected = activeSkillId === skill.id;
+            const isNearMidY = Math.abs(y - MCY) < 28;
+            const labelY = isNearMidY ? 15 : y < MCY ? -10 : 15;
+            return (
+              <g
+                key={`m-${skill.id}`}
+                transform={`translate(${x}, ${y})`}
+                onClick={() => onSelectSkill(selected ? null : skill.id)}
+                onMouseEnter={() => onSelectSkill(skill.id)}
+                onMouseLeave={() => {
+                  if (!selected) onSelectSkill(null);
+                }}
+                style={{ cursor: 'pointer', opacity: active ? 1 : 0.2, transition: 'opacity 180ms ease' }}
+              >
+                <circle
+                  r="5"
+                  fill={selected ? '#455ce9' : '#666970'}
+                  stroke="#ffffff"
+                  strokeWidth="2"
+                />
+                <text
+                  x={0}
+                  y={labelY}
+                  textAnchor="middle"
+                  fill={selected ? '#455ce9' : '#3a3d42'}
+                  stroke="#ffffff"
+                  strokeWidth="3.5"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                  fontSize="7.6"
+                  fontWeight={selected ? '700' : '600'}
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  {skill.shortLabel}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Outer Project Pill Nodes */}
+          {mobileLayout.projectCoords.map(({ project, x, y }) => {
+            const active = isProjectHighlighted(project);
+            const hovered = hoveredProjectId === project.id;
+            return (
+              <g
+                key={`m-${project.id}`}
+                transform={`translate(${x}, ${y})`}
+                onClick={() => onSelectProject(project)}
+                onMouseEnter={() => onHoverProject(project.id)}
+                onMouseLeave={() => onHoverProject(null)}
+                style={{ cursor: 'pointer', opacity: active ? 1 : 0.2, transition: 'opacity 180ms ease' }}
+              >
+                <rect
+                  x="-52"
+                  y="-19"
+                  width="104"
+                  height="38"
+                  rx="9"
+                  fill={hovered ? '#1c1d20' : '#ffffff'}
+                  stroke={hovered ? '#1c1d20' : project.flagship ? '#455ce9' : 'rgba(28,29,32,0.2)'}
+                  strokeWidth={hovered || project.flagship ? 1.5 : 1}
+                />
+                <text
+                  x="0"
+                  y="-4"
+                  textAnchor="middle"
+                  fill={hovered ? 'rgba(255,255,255,0.68)' : '#455ce9'}
+                  fontSize="8"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  {project.headlineMetric.value}
+                </text>
+                <text
+                  x="0"
+                  y="11"
+                  textAnchor="middle"
+                  fill={hovered ? '#ffffff' : '#1c1d20'}
+                  fontSize="9.8"
+                  fontWeight="600"
+                  fontFamily="Plus Jakarta Sans, sans-serif"
+                >
+                  {project.shortName}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+        <p className="border-t border-[#f0f0ee] px-4 py-2 text-center font-mono text-[10px] text-[#757880]">
+          Tap any layer dot or pill below to filter · Tap any project to inspect
+        </p>
       </div>
     </div>
   );

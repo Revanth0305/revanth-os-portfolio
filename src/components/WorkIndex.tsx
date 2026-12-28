@@ -35,12 +35,38 @@ const FILTERS: { id: FilterGroup; label: string; match: (p: Project) => boolean 
   },
 ];
 
+function getWorkPreviewPosition(cursor: { x: number; y: number } | null) {
+  if (typeof window === 'undefined') {
+    return { width: 320, x: 100, y: 120 };
+  }
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const width = vw < 640 ? Math.min(240, vw - 40) : vw < 1024 ? 280 : 340;
+  const height = Math.round(width * 0.625) + 52;
+
+  if (!cursor || (cursor.x === 0 && cursor.y === 0) || vw < 640) {
+    return {
+      width,
+      x: Math.round((vw - width) / 2),
+      y: Math.round(Math.max(24, (vh - height) / 2)),
+    };
+  }
+
+  let x = cursor.x + 26;
+  if (x + width + 16 > vw) {
+    x = Math.max(16, cursor.x - width - 26);
+  }
+  const y = Math.max(16, Math.min(vh - height - 16, cursor.y - height / 2));
+  return { width, x: Math.round(x), y: Math.round(y) };
+}
+
 export function WorkIndex({ onSelectProject }: WorkIndexProps) {
   const reduced = useReducedMotion();
   const [activeFilter, setActiveFilter] = useState<FilterGroup>('all');
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [hoveredProject, setHoveredProject] = useState<Project | null>(null);
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
+  const previewPos = getWorkPreviewPosition(cursorPos);
 
   const filtered = useMemo(() => {
     const f = FILTERS.find((x) => x.id === activeFilter) || FILTERS[0];
@@ -158,7 +184,12 @@ export function WorkIndex({ onSelectProject }: WorkIndexProps) {
                     key={project.id}
                     type="button"
                     onClick={() => onSelectProject(project)}
-                    onMouseEnter={() => setHoveredProject(project)}
+                    onMouseEnter={(e) => {
+                      setCursorPos({ x: e.clientX, y: e.clientY });
+                      setHoveredProject(project);
+                    }}
+                    onFocus={() => setHoveredProject(project)}
+                    onBlur={() => setHoveredProject((cur) => (cur?.id === project.id ? null : cur))}
                     className="group hairline-b grid w-full cursor-pointer grid-cols-1 items-center gap-2 px-2 py-7 text-left transition-colors duration-200 hover:bg-[#fafafa] md:grid-cols-12 md:gap-4 md:py-9 focus:outline-none focus-visible:bg-[#f4f5f7]"
                   >
                     <div className="md:col-span-5">
@@ -199,33 +230,41 @@ export function WorkIndex({ onSelectProject }: WorkIndexProps) {
                 ))}
               </div>
 
-              {/* Floating Cursor-Following Screenshot Preview (Desktop only) */}
+              {/* Floating Cursor-Following Screenshot Preview (Desktop, Laptop, Tablet & Mobile) */}
               <AnimatePresence>
-                {hoveredProject && !reduced && (
+                {hoveredProject && (
                   <motion.div
                     key="hover-preview"
-                    initial={{ opacity: 0, scale: 0.88 }}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
                     animate={{
                       opacity: 1,
                       scale: 1,
-                      x: cursorPos.x + 28,
-                      y: cursorPos.y - 115,
+                      x: previewPos.x,
+                      y: previewPos.y,
                     }}
-                    exit={{ opacity: 0, scale: 0.88 }}
-                    transition={{
-                      opacity: { duration: 0.16 },
-                      scale: { duration: 0.2 },
-                      x: { type: 'spring', stiffness: 320, damping: 28, mass: 0.4 },
-                      y: { type: 'spring', stiffness: 320, damping: 28, mass: 0.4 },
-                    }}
-                    className="pointer-events-none fixed left-0 top-0 z-30 hidden w-[340px] overflow-hidden rounded-[12px] border border-[#e0e0dc] bg-white p-2.5 shadow-[0_28px_60px_-20px_rgba(17,17,17,0.28)] xl:block"
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                    transition={
+                      reduced
+                        ? { duration: 0.1 }
+                        : {
+                            opacity: { duration: 0.16 },
+                            scale: { duration: 0.2 },
+                            x: { type: 'spring', stiffness: 320, damping: 28, mass: 0.4 },
+                            y: { type: 'spring', stiffness: 320, damping: 28, mass: 0.4 },
+                          }
+                    }
+                    style={{ width: previewPos.width }}
+                    className="pointer-events-none fixed left-0 top-0 z-30 overflow-hidden rounded-[12px] border border-[#e0e0dc] bg-white p-2.5 shadow-[0_28px_60px_-20px_rgba(17,17,17,0.28)]"
                   >
-                    <div className="aspect-[16/10] w-full overflow-hidden rounded-[7px] bg-[#f4f5f7]">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[7px] bg-[#f4f5f7]">
                       <img
                         src={hoveredProject.screenshot}
                         alt=""
                         className="h-full w-full object-cover object-top"
                       />
+                      <span className="absolute left-1/2 top-1/2 flex h-[54px] w-[54px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#455ce9] text-[11px] font-medium text-white shadow-lg sm:h-[64px] sm:w-[64px]">
+                        View
+                      </span>
                     </div>
                     <div className="flex items-center justify-between px-1 pb-0.5 pt-2.5 text-[12px]">
                       <span className="font-medium text-[#1c1d20]">{hoveredProject.headlineMetric.value}</span>
@@ -254,13 +293,16 @@ export function WorkIndex({ onSelectProject }: WorkIndexProps) {
                   onClick={() => onSelectProject(project)}
                   className="group flex cursor-pointer flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#455ce9] rounded-[12px]"
                 >
-                  <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#f4f5f7] p-6 transition-colors duration-300 group-hover:bg-[#eceef2] sm:p-9">
+                  <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#f4f5f7] p-6 transition-colors duration-300 group-hover:bg-[#eceef2] sm:p-9">
                     <img
                       src={project.screenshot}
                       alt={project.screenshotAlt}
                       loading="lazy"
                       className="h-full w-full rounded-[6px] border border-black/6 object-cover object-top shadow-[0_16px_38px_-18px_rgba(17,17,17,0.22)] transition-transform duration-500 ease-out group-hover:scale-[1.035]"
                     />
+                    <span className="pointer-events-none absolute left-1/2 top-1/2 flex h-[68px] w-[68px] -translate-x-1/2 -translate-y-1/2 scale-75 items-center justify-center rounded-full bg-[#455ce9] text-[12px] font-medium text-white opacity-0 shadow-lg transition-all duration-200 group-hover:scale-100 group-hover:opacity-100">
+                      View
+                    </span>
                   </div>
                   <div className="pt-6">
                     <div className="flex items-baseline justify-between gap-3">
