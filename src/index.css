@@ -130,3 +130,27 @@ body {
   outline: 2px solid #455ce9;
   outline-offset: 2px;
 }
+
+/* Dennis Snellenberg kinetic hero name marquee */
+@keyframes dennis-marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.animate-dennis-marquee {
+  animation: dennis-marquee 24s linear infinite;
+}
+
+@keyframes slow-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-slow-spin {
+  animation: slow-spin 16s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dennis-marquee,
+  .animate-slow-spin {
+    animation: none !important;
+  }
+}

@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react';
 import { useTelemetry } from './hooks/useTelemetry';
 import type { Project } from './types';
-import { Header } from './components/Header';
-import { SplitHero } from './components/SplitHero';
-import { FeaturedWorkStrip } from './components/FeaturedWorkStrip';
+import { DennisHero } from './components/DennisHero';
+import { DennisIntro } from './components/DennisIntro';
+import { DennisRecentWork } from './components/DennisRecentWork';
+import { DennisReel } from './components/DennisReel';
 import { WorkIndex } from './components/WorkIndex';
 import { AboutProofSection } from './components/AboutProofSection';
 import { FooterCTA } from './components/FooterCTA';
+import { DennisFloatingMenu } from './components/DennisFloatingMenu';
 import { BlueprintDrawer } from './components/BlueprintDrawer';
 import { CommandPalette } from './components/CommandPalette';
 import { ResumeModal } from './components/ResumeModal';
@@ -25,19 +27,23 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-[#1c1d20]">
-      <Header
-        onOpenPalette={() => setPaletteOpen(true)}
+      <DennisFloatingMenu
         onOpenResume={() => setResumeOpen(true)}
         onOpenContact={() => setContactOpen(true)}
+        onOpenPalette={() => setPaletteOpen(true)}
       />
 
       <main>
-        <SplitHero
+        <DennisHero
           onOpenResume={() => setResumeOpen(true)}
           onOpenContact={() => setContactOpen(true)}
         />
 
-        <FeaturedWorkStrip onSelectProject={handleSelectProject} />
+        <DennisIntro />
+
+        <DennisRecentWork onSelectProject={handleSelectProject} />
+
+        <DennisReel onSelectProject={handleSelectProject} />
 
         <WorkIndex onSelectProject={handleSelectProject} />
 

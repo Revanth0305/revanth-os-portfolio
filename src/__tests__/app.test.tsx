@@ -60,12 +60,14 @@ describe('Verified data & strict guardrails', () => {
   });
 });
 
-describe('Light editorial portfolio interactions', () => {
-  it('renders split-identity hero, featured 3-up work, and dark footer CTA', () => {
+describe('Dennis Snellenberg welcome page & portfolio flows', () => {
+  it('renders welcome hero, statement, recent work, and dark footer CTA', () => {
     renderApp();
-    expect(screen.getByRole('heading', { name: 'systems' })).toBeInTheDocument();
-    expect(screen.getByText('<coder>')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Some of my latest work/i })).toBeInTheDocument();
+    expect(screen.getByText('© Code by Revanth')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /Revanth Gowda P/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /About me/i })).toBeInTheDocument();
+    expect(screen.getByText(/Recent Work/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /More work/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Let’s work/i })).toBeInTheDocument();
   });
 
@@ -89,8 +91,8 @@ describe('Light editorial portfolio interactions', () => {
     const user = userEvent.setup();
     renderApp();
 
-    const featured = screen.getByRole('heading', { name: /Some of my latest work/i }).closest('section')!;
-    await user.click(within(featured).getByRole('button', { name: /FleetWise/i }));
+    const reelBtn = screen.getByRole('button', { name: /Inspect FleetWise/i });
+    await user.click(reelBtn);
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Why UUID-ordered PESSIMISTIC_WRITE row locks/i)).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: /Instant Browser Demo \(\?demo=1\)/i })).toHaveAttribute(
@@ -108,7 +110,7 @@ describe('Light editorial portfolio interactions', () => {
     const user = userEvent.setup();
     renderApp();
 
-    await user.click(screen.getAllByRole('button', { name: /Get in touch/i })[0]);
+    await user.click(screen.getByRole('button', { name: /Get in touch/i }));
     const contactDialog = await screen.findByRole('dialog', { name: /Get in touch/i });
     expect(within(contactDialog).getByText(/Delivers straight to Gmail via Web3Forms/i)).toBeInTheDocument();
     expect(within(contactDialog).getByRole('button', { name: /Send Message/i })).toBeInTheDocument();

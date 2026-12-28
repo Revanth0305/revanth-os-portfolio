@@ -55,7 +55,7 @@ export function WorkIndex({ onSelectProject }: WorkIndexProps) {
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="relative bg-white py-20 sm:py-28"
+      className="relative border-t border-[#eaeaea] bg-white py-20 sm:py-28"
     >
       <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
         {/* Dennis Snellenberg bold editorial heading */}
