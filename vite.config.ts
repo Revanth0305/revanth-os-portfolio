@@ -10,6 +10,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
+          three: ['three'],
           recharts: ['recharts'],
           motion: ['framer-motion'],
         },

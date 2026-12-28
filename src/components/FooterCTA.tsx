@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownLeft } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import { Magnetic } from './Magnetic';
 
 interface FooterCTAProps {
+  topArcColor?: string;
   onOpenContact: () => void;
   onOpenResume: () => void;
 }
@@ -20,7 +22,7 @@ function getBengaluruTime(): string {
   }
 }
 
-export function FooterCTA({ onOpenContact, onOpenResume }: FooterCTAProps) {
+export function FooterCTA({ topArcColor = '#fafafa', onOpenContact, onOpenResume }: FooterCTAProps) {
   const [localTime, setLocalTime] = useState(getBengaluruTime);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function FooterCTA({ onOpenContact, onOpenResume }: FooterCTAProps) {
       {/* Subtle Dennis Snellenberg curved top edge */}
       <div className="pointer-events-none relative -mt-px w-full overflow-hidden leading-none" aria-hidden="true">
         <svg viewBox="0 0 1440 72" preserveAspectRatio="none" className="block h-10 w-full sm:h-16">
-          <path d="M0,0 C420,88 1020,88 1440,0 L1440,0 L0,0 Z" fill="#fafafa" />
+          <path d="M0,0 C420,88 1020,88 1440,0 L1440,0 L0,0 Z" fill={topArcColor} />
         </svg>
       </div>
 
@@ -43,7 +45,7 @@ export function FooterCTA({ onOpenContact, onOpenResume }: FooterCTAProps) {
           <h2 className="font-display text-[42px] font-medium leading-[1.06] tracking-[-0.035em] text-white sm:text-[68px] lg:text-[82px]">
             <span className="inline-flex items-center gap-4 sm:gap-5">
               <img
-                src="/assets/revanth-photo.jpg"
+                src="/assets/revanth-real-avatar.jpg"
                 alt="Revanth Gowda P"
                 className="h-12 w-12 rounded-full object-cover object-top ring-2 ring-white/15 sm:h-16 sm:w-16 lg:h-[76px] lg:w-[76px]"
               />
@@ -55,16 +57,20 @@ export function FooterCTA({ onOpenContact, onOpenResume }: FooterCTAProps) {
           <ArrowDownLeft className="mt-6 hidden h-8 w-8 shrink-0 text-white/75 sm:block" />
         </div>
 
-        {/* Hairline + Iconic Circular Cobalt Button */}
+        {/* Hairline + Iconic Magnetic Circular Cobalt Button */}
         <div className="relative my-16 sm:my-20">
           <div className="h-px w-full bg-white/20" />
-          <button
-            type="button"
-            onClick={onOpenContact}
-            className="mt-8 flex h-[136px] w-[136px] cursor-pointer items-center justify-center rounded-full bg-[#455ce9] text-[15px] font-medium text-white shadow-[0_20px_50px_-15px_rgba(69,92,233,0.55)] transition-transform duration-300 ease-out hover:scale-105 hover:bg-[#334bd3] sm:absolute sm:right-[10%] sm:top-1/2 sm:mt-0 sm:h-[164px] sm:w-[164px] sm:-translate-y-1/2"
-          >
-            Get in touch
-          </button>
+          <div className="mt-8 sm:absolute sm:right-[10%] sm:top-1/2 sm:mt-0 sm:-translate-y-1/2">
+            <Magnetic strength={0.35}>
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="flex h-[136px] w-[136px] cursor-pointer items-center justify-center rounded-full bg-[#455ce9] text-[15px] font-medium text-white shadow-[0_20px_50px_-15px_rgba(69,92,233,0.55)] transition-colors duration-300 ease-out hover:bg-[#334bd3] sm:h-[164px] sm:w-[164px]"
+              >
+                Get in touch
+              </button>
+            </Magnetic>
+          </div>
         </div>
 
         {/* Outlined Contact Pills */}

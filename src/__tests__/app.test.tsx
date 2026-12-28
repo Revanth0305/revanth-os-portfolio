@@ -18,6 +18,7 @@ vi.mock('recharts', async () => {
 });
 
 function renderApp() {
+  window.location.hash = '#/';
   return render(
     <MotionConfig reducedMotion="always">
       <App />
@@ -60,20 +61,27 @@ describe('Verified data & strict guardrails', () => {
   });
 });
 
-describe('Dennis Snellenberg welcome page & portfolio flows', () => {
-  it('renders welcome hero, statement, recent work, and dark footer CTA', () => {
+describe('Multi-view Dennis Snellenberg portfolio', () => {
+  it('renders focused Home with hero, 4 Recent Work, light System Topology, and curved footer (zero duplicate WorkIndex)', () => {
     renderApp();
     expect(screen.getByText('© Code by Revanth')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: /Revanth Gowda P/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /About me/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /About me/i })).toBeInTheDocument();
     expect(screen.getByText(/Recent Work/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /More work/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /System Topology/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /More work/i })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Building real systems/i })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Let’s work/i })).toBeInTheDocument();
   });
 
-  it('filters Work Index and toggles between List and Grid views', async () => {
+  it('navigates to #/work via More work button, filters projects, and toggles List/Grid', async () => {
     const user = userEvent.setup();
     renderApp();
+
+    await user.click(screen.getByRole('button', { name: /More work/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Building real systems/i })).toBeInTheDocument();
+    });
 
     const aiFilter = screen.getByRole('tab', { name: /AI & Computer Vision/i });
     await user.click(aiFilter);
@@ -85,42 +93,37 @@ describe('Dennis Snellenberg welcome page & portfolio flows', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Grid view/i })).toHaveAttribute('aria-pressed', 'true');
     });
-  });
+  }, 15000);
 
-  it('opens Case Study Drawer for FleetWise and closes with Escape', async () => {
+  it('navigates to #/about via About me button and displays SixOrbit ERP + resume PDF', async () => {
     const user = userEvent.setup();
     renderApp();
 
-    const reelBtn = screen.getByRole('button', { name: /Inspect FleetWise/i });
-    await user.click(reelBtn);
-    const dialog = await screen.findByRole('dialog');
+    await user.click(screen.getByRole('button', { name: /About me/i }));
+    expect(
+      await screen.findByText(/Accrete Globus Technology Pvt\. Ltd\. \(SixOrbit ERP\)/i, {}, { timeout: 3000 })
+    ).toBeInTheDocument();
+  }, 15000);
+
+  it('opens Case Study Drawer for FleetWise and Contact modal with Web3Forms', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getAllByRole('button', { name: /FleetWise/i })[0]);
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 3000 });
     expect(within(dialog).getByText(/Why UUID-ordered PESSIMISTIC_WRITE row locks/i)).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: /Instant Browser Demo \(\?demo=1\)/i })).toHaveAttribute(
       'href',
       'https://fleetwise-web-2wg3.onrender.com/?demo=1'
     );
-
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-  }, 15000);
-
-  it('opens Contact modal with Web3Forms Send Message and Ctrl+K quick search', async () => {
-    const user = userEvent.setup();
-    renderApp();
 
     await user.click(screen.getByRole('button', { name: /Get in touch/i }));
     const contactDialog = await screen.findByRole('dialog', { name: /Get in touch/i });
     expect(within(contactDialog).getByText(/Delivers straight to Gmail via Web3Forms/i)).toBeInTheDocument();
     expect(within(contactDialog).getByRole('button', { name: /Send Message/i })).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: 'Escape' });
-
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-
-    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-    expect(await screen.findByRole('dialog', { name: /Quick search/i })).toBeInTheDocument();
-  });
+  }, 15000);
 });

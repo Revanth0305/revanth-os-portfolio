@@ -3,12 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { PROJECT_MAP, PROJECTS } from '../data/projects';
 import type { Project } from '../types';
 import { useReducedMotion } from '../hooks/useMediaPrefs';
+import { Magnetic } from './Magnetic';
+import type { RouteKey } from './DennisHero';
 
 interface DennisRecentWorkProps {
   onSelectProject: (project: Project) => void;
+  onNavigate: (route: RouteKey) => void;
 }
 
-export function DennisRecentWork({ onSelectProject }: DennisRecentWorkProps) {
+export function DennisRecentWork({ onSelectProject, onNavigate }: DennisRecentWorkProps) {
   const reduced = useReducedMotion();
   const [hovered, setHovered] = useState<Project | null>(null);
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
@@ -23,7 +26,7 @@ export function DennisRecentWork({ onSelectProject }: DennisRecentWorkProps) {
   return (
     <section
       aria-labelledby="recent-work-heading"
-      className="bg-white pb-20 sm:pb-24"
+      className="bg-white pb-20 sm:pb-28"
       onMouseMove={(e) => setCursor({ x: e.clientX, y: e.clientY })}
       onMouseLeave={() => setHovered(null)}
     >
@@ -45,29 +48,30 @@ export function DennisRecentWork({ onSelectProject }: DennisRecentWorkProps) {
                 onClick={() => onSelectProject(project)}
                 onMouseEnter={() => setHovered(project)}
                 className="group hairline-b flex w-full cursor-pointer items-center justify-between gap-8 px-4 py-12 text-left transition-opacity duration-300 lg:py-14 focus:outline-none focus-visible:bg-[#fafafa]"
-                style={{ opacity: hovered && hovered.id !== project.id ? 0.38 : 1 }}
+                style={{ opacity: hovered && hovered.id !== project.id ? 0.36 : 1 }}
               >
-                <span className="font-display text-[48px] font-medium leading-none tracking-[-0.035em] text-[#1c1d20] transition-transform duration-300 ease-out group-hover:-translate-x-2.5 lg:text-[66px]">
+                <span className="font-display text-[48px] font-medium leading-none tracking-[-0.035em] text-[#1c1d20] transition-transform duration-300 ease-out group-hover:-translate-x-2.5 lg:text-[64px]">
                   {project.name}
                 </span>
                 <span className="shrink-0 text-right text-[15px] text-[#4f5259] transition-transform duration-300 ease-out group-hover:translate-x-2.5 lg:text-[16px]">
-                  {project.category} · <span className="font-mono text-[#1c1d20]">{project.headlineMetric.value}</span>
+                  {project.category} ·{' '}
+                  <span className="font-mono text-[#1c1d20]">{project.headlineMetric.value}</span>
                 </span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Mobile 2-Up Framed Showcase Cards */}
+        {/* Mobile Framed Cards */}
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:hidden">
-          {recent.slice(0, 4).map((project) => (
+          {recent.map((project) => (
             <button
               key={project.id}
               type="button"
               onClick={() => onSelectProject(project)}
               className="group flex cursor-pointer flex-col text-left"
             >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-[#f1f1f1] p-5">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-[8px] bg-[#f1f1f1] p-4">
                 <img
                   src={project.screenshot}
                   alt={project.screenshotAlt}
@@ -75,7 +79,7 @@ export function DennisRecentWork({ onSelectProject }: DennisRecentWorkProps) {
                 />
               </div>
               <div className="pt-4">
-                <h3 className="font-display text-[26px] font-medium tracking-[-0.025em] text-[#1c1d20]">
+                <h3 className="font-display text-[24px] font-medium tracking-[-0.025em] text-[#1c1d20]">
                   {project.name}
                 </h3>
                 <div className="hairline-t mt-3 flex items-center justify-between pt-2.5 text-[13px] text-[#666970]">
@@ -87,19 +91,22 @@ export function DennisRecentWork({ onSelectProject }: DennisRecentWorkProps) {
           ))}
         </div>
 
-        {/* Centered "More work ⁸" Pill Button */}
+        {/* Magnetic "More work ⁸" pill → navigates cleanly to #/work (NO duplication on Home!) */}
         <div className="flex justify-center pt-16 sm:pt-20">
-          <a
-            href="#work"
-            className="inline-flex h-[68px] items-center justify-center rounded-full border border-[#1c1d20]/18 bg-white px-11 text-[15.5px] font-medium text-[#1c1d20] transition-all duration-300 ease-out hover:border-[#455ce9] hover:bg-[#455ce9] hover:text-white"
-          >
-            <span>More work</span>
-            <sup className="ml-1 font-mono text-[11px] opacity-60">{PROJECTS.length}</sup>
-          </a>
+          <Magnetic strength={0.25}>
+            <button
+              type="button"
+              onClick={() => onNavigate('work')}
+              className="inline-flex h-[68px] cursor-pointer items-center justify-center rounded-full border border-[#1c1d20]/18 bg-white px-11 text-[15.5px] font-medium text-[#1c1d20] transition-colors duration-300 ease-out hover:border-[#455ce9] hover:bg-[#455ce9] hover:text-white"
+            >
+              <span>More work</span>
+              <sup className="ml-1 font-mono text-[11px] opacity-60">{PROJECTS.length}</sup>
+            </button>
+          </Magnetic>
         </div>
       </div>
 
-      {/* Floating Cursor-Following Screenshot Preview (Desktop) */}
+      {/* Floating Cursor-Following Screenshot Preview */}
       <AnimatePresence>
         {hovered && !reduced && (
           <motion.div
