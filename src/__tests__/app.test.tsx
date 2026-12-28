@@ -7,7 +7,6 @@ import { PROJECTS, PROJECT_MAP } from '../data/projects';
 import { PROFILE } from '../data/profile';
 import { FALLBACK_TELEMETRY } from '../hooks/useTelemetry';
 
-// Mock recharts ResponsiveContainer to avoid 0x0 size warnings in jsdom
 vi.mock('recharts', async () => {
   const actual = await vi.importActual<typeof import('recharts')>('recharts');
   return {
@@ -38,7 +37,7 @@ beforeEach(() => {
   );
 });
 
-describe('REVANTH.OS strict guardrails & verified data', () => {
+describe('Verified data & strict guardrails', () => {
   it('contains all 8 deployed systems and FleetWise strictly uses ?demo=1', () => {
     expect(PROJECTS).toHaveLength(8);
     expect(PROJECT_MAP.fleetwise.liveUrl).toBe('https://fleetwise-web-2wg3.onrender.com/?demo=1');
@@ -46,12 +45,12 @@ describe('REVANTH.OS strict guardrails & verified data', () => {
     expect(PROJECT_MAP.fleetwise.repoUrl).toBeUndefined();
   });
 
-  it('uses exact verified LinkedIn, GitHub, and employer identity', () => {
+  it('uses exact verified LinkedIn, GitHub, employer, and final resume PDF', () => {
     expect(PROFILE.linkedinUrl).toBe('https://www.linkedin.com/in/revanth-gowda-p-a66393288/');
     expect(PROFILE.githubUrl).toBe('https://github.com/Revanth0305');
     expect(PROFILE.experience.role).toBe('Business Development Associate');
     expect(PROFILE.experience.company).toBe('Accrete Globus Technology Pvt. Ltd. (SixOrbit ERP)');
-    expect(PROFILE.experience.period).toBe('Mar 2026 – Present');
+    expect(PROFILE.resumePdfUrl).toBe('/assets/Revanth_Gowda_P_Final.pdf');
   });
 
   it('never leaks any login URL or password wording in project records', () => {
@@ -61,30 +60,37 @@ describe('REVANTH.OS strict guardrails & verified data', () => {
   });
 });
 
-describe('REVANTH.OS interactive flows', () => {
-  it('renders Control Plane Mode with 8 systems and switches to 60s Recruiter View', async () => {
-    const user = userEvent.setup();
+describe('Light editorial portfolio interactions', () => {
+  it('renders split-identity hero, featured 3-up work, and dark footer CTA', () => {
     renderApp();
-
-    expect(screen.getByRole('heading', { name: /Interactive System Topology/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Measured Engineering Transformations/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/Business Development Associate/i).length).toBeGreaterThanOrEqual(1);
-
-    await user.click(screen.getByRole('tab', { name: /60s View/i }));
-    await waitFor(() => {
-      expect(screen.getByText(/60s Recruiter Fast-Track/i)).toBeInTheDocument();
-    });
-    expect(screen.getByRole('link', { name: /Download 1-Page Resume/i })).toHaveAttribute(
-      'href',
-      PROFILE.resumePdfUrl
-    );
+    expect(screen.getByRole('heading', { name: 'systems' })).toBeInTheDocument();
+    expect(screen.getByText('<coder>')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Some of my latest work/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Let’s work/i })).toBeInTheDocument();
   });
 
-  it('opens Blueprint Inspector Drawer for FleetWise and closes with Escape', async () => {
+  it('filters Work Index and toggles between List and Grid views', async () => {
     const user = userEvent.setup();
     renderApp();
 
-    await user.click(screen.getByRole('button', { name: /Inspect Flagship: FleetWise/i }));
+    const aiFilter = screen.getByRole('tab', { name: /AI & Computer Vision/i });
+    await user.click(aiFilter);
+    const workSection = document.getElementById('work')!;
+    expect(within(workSection).getByText('DermaLens AI')).toBeInTheDocument();
+    expect(within(workSection).queryByText('FleetWise')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Grid view/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Grid view/i })).toHaveAttribute('aria-pressed', 'true');
+    });
+  });
+
+  it('opens Case Study Drawer for FleetWise and closes with Escape', async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    const featured = screen.getByRole('heading', { name: /Some of my latest work/i }).closest('section')!;
+    await user.click(within(featured).getByRole('button', { name: /FleetWise/i }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/Why UUID-ordered PESSIMISTIC_WRITE row locks/i)).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: /Instant Browser Demo \(\?demo=1\)/i })).toHaveAttribute(
@@ -98,27 +104,21 @@ describe('REVANTH.OS interactive flows', () => {
     });
   }, 15000);
 
-  it('executes interactive CLI commands including sudo hire revanth', async () => {
+  it('opens Contact modal with Web3Forms Send Message and Ctrl+K quick search', async () => {
     const user = userEvent.setup();
     renderApp();
 
-    const input = screen.getByLabelText(/Terminal command input/i);
-    await user.type(input, 'ls projects{enter}');
-    const log = screen.getByRole('log');
-    expect(within(log).getByText(/SYS-01\s+FleetWise/i)).toBeInTheDocument();
-    expect(within(log).getByText(/SYS-08\s+AI Dev Workspace/i)).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: /Get in touch/i })[0]);
+    const contactDialog = await screen.findByRole('dialog', { name: /Get in touch/i });
+    expect(within(contactDialog).getByText(/Delivers straight to Gmail via Web3Forms/i)).toBeInTheDocument();
+    expect(within(contactDialog).getByRole('button', { name: /Send Message/i })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
 
-    await user.type(input, 'sudo hire revanth{enter}');
-    expect(await within(log).findByText(/Handshake accepted!/i)).toBeInTheDocument();
-    expect(await screen.findByRole('dialog', { name: /Hire or Reach Out/i })).toBeInTheDocument();
-  }, 15000);
-
-  it('opens Ctrl+K command palette on shortcut', async () => {
-    renderApp();
-    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     await waitFor(() => {
-      expect(screen.getByRole('dialog', { name: /Command palette/i })).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-    expect(screen.getByPlaceholderText(/Jump to a system/i)).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(await screen.findByRole('dialog', { name: /Quick search/i })).toBeInTheDocument();
   });
 });

@@ -1,0 +1,40 @@
+name: Sync Portfolio Telemetry
+
+on:
+  schedule:
+    # Runs every 12 hours (UTC) — 100% free on public GitHub repositories
+    - cron: '17 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  telemetry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch GitHub & static frontend telemetry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: Revanth0305
+        run: node scripts/fetch-telemetry.mjs
+
+      - name: Commit updated telemetry.json if changed
+        run: |
+          if git diff --quiet public/telemetry.json; then
+            echo "No telemetry changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/telemetry.json
+          git commit -m "chore(telemetry): auto-sync live GitHub & static status"
+          git push

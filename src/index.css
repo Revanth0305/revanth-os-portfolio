@@ -1,30 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian: #07090d;
-  --color-surface-1: #0c1017;
-  --color-surface-2: #111722;
-  --color-surface-3: #172030;
-  --color-cyan-signal: #22d3ee;
-  --color-emerald-signal: #10b981;
-  --color-amber-signal: #f59e0b;
-  --color-violet-signal: #818cf8;
+  --color-ink: #1c1d20;
+  --color-ink-dark: #111111;
+  --color-muted: #666970;
+  --color-subtle: #999d9e;
+  --color-surface-soft: #fafafa;
+  --color-surface-tint: #f4f5f7;
+  --color-cobalt: #455ce9;
+  --color-cobalt-hover: #334bd3;
 }
 
 :root {
-  color-scheme: dark;
-  --bg-obsidian: #07090d;
-  --border-hairline: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(34, 211, 238, 0.35);
+  color-scheme: light;
+  --hairline: rgba(28, 29, 32, 0.14);
+  --hairline-strong: rgba(28, 29, 32, 0.24);
+  --cobalt: #455ce9;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-obsidian);
+  background-color: #ffffff;
+  color: #1c1d20;
   font-family: var(--font-sans);
 }
 
@@ -44,15 +45,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #07090d;
-  color: #e6edf5;
+  background-color: #ffffff;
+  color: #1c1d20;
   overflow-x: hidden;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.09), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 88% 18%, rgba(129, 140, 248, 0.06), transparent 55%),
-    linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
 .font-display {
@@ -63,43 +58,48 @@ body {
   font-family: var(--font-mono);
 }
 
-.glass-panel {
-  background: linear-gradient(180deg, rgba(15, 20, 29, 0.86) 0%, rgba(10, 14, 20, 0.9) 100%);
-  border: 1px solid var(--border-hairline);
-  backdrop-filter: blur(12px);
+/* Signature Adham Dannaway card elevation */
+.editorial-card {
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+  box-shadow: 0 10px 30px -15px rgba(17, 17, 17, 0.09);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.2s ease;
 }
 
-.glass-panel-hover {
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+.editorial-card:hover {
+  transform: translateY(-4px);
+  border-color: #d6d6d6;
+  box-shadow: 0 22px 44px -18px rgba(17, 17, 17, 0.15);
 }
 
-.glass-panel-hover:hover {
-  border-color: rgba(34, 211, 238, 0.32);
-  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 16px 40px -20px rgba(34, 211, 238, 0.22);
+/* Dennis Snellenberg hairline rules */
+.hairline-t {
+  border-top: 1px solid var(--hairline);
+}
+.hairline-b {
+  border-bottom: 1px solid var(--hairline);
 }
 
-.grid-noise {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-/* Custom sleek scrollbar */
+/* Subtle custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: #07090d;
+  background: #fafafa;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.24);
+  background: rgba(28, 29, 32, 0.2);
   border-radius: 9999px;
+  border: 2px solid #fafafa;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(34, 211, 238, 0.4);
+  background: rgba(28, 29, 32, 0.38);
 }
 
-/* cmdk palette styles */
+/* cmdk light palette */
 [cmdk-root] {
   width: 100%;
 }
@@ -108,44 +108,18 @@ body {
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #64748b;
-  padding: 8px 12px 4px;
+  color: #999d9e;
+  padding: 10px 12px 4px;
 }
 [cmdk-item][data-selected="true"] {
-  background: rgba(34, 211, 238, 0.12);
-  color: #f8fafc;
+  background: #f4f5f7;
+  color: #1c1d20;
 }
 [cmdk-item][data-selected="true"] .cmdk-icon {
-  color: #22d3ee;
+  color: #455ce9;
 }
 
-/* Subtle scanning line for hero header */
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.86); }
-}
-.animate-pulse-dot {
-  animation: pulse-dot 2.2s ease-in-out infinite;
-}
-
-@keyframes boot-progress {
-  0% { transform: scaleX(0); }
-  100% { transform: scaleX(1); }
-}
-.animate-boot-progress {
-  transform-origin: left center;
-  animation: boot-progress 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes scanline-sweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(220%); }
-}
-.animate-scanline-sweep {
-  animation: scanline-sweep 2.8s ease-in-out infinite;
-}
-
-/* Interactive OCR comparison range input */
+/* Interactive OCR comparison range */
 .ocr-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -153,6 +127,6 @@ body {
   cursor: ew-resize;
 }
 .ocr-slider:focus-visible {
-  outline: 2px solid #22d3ee;
+  outline: 2px solid #455ce9;
   outline-offset: 2px;
 }

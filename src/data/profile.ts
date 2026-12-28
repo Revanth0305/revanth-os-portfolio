@@ -1,9 +1,10 @@
 export const PROFILE = {
-  handle: 'REVANTH.OS',
+  handle: 'Revanth Gowda P',
+  monogram: 'RP',
   name: 'Revanth Gowda P',
-  roleTitle: 'Full-Stack & Backend Systems Engineer',
+  roleTitle: 'Backend & Product Engineer',
   subheadline:
-    'BE Information Science (2026) building tested, production-deployed platforms in Java (Spring Boot), Python (FastAPI), React/TypeScript, and PostgreSQL — informed by real ERP billing, GST, and logistics workflows.',
+    'BE Information Science graduate (2026) building tested, production-deployed platforms in Java (Spring Boot), Python (FastAPI), React/TypeScript, and PostgreSQL — informed by real ERP billing, GST, and logistics workflows.',
   location: 'Bengaluru, Karnataka, India',
   email: 'revanthgowdap0305@gmail.com',
   phone: '+91 9513191003',
